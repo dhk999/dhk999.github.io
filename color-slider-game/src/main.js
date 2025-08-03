@@ -1,4 +1,3 @@
-
 // 8x8 SVG board with 6 tile types, 25% seeded
 document.addEventListener('DOMContentLoaded', () => {
   const svg = document.getElementById('game-svg');
@@ -193,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       let toErase = findAllMatches();
       if (toErase.size > 0) {
-        flashAndErase(toErase);
+        flashAndErase(toErase, addRandomTile);
       } else {
         addRandomTile();
       }
@@ -256,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Flash and erase all tiles in the set, then redraw
-  function flashAndErase(toErase) {
+  function flashAndErase(toErase, callback) {
     flashTiles = toErase;
     let flashes = 0;
     function flashAnim() {
@@ -274,11 +273,11 @@ document.addEventListener('DOMContentLoaded', () => {
         flashTiles = new Set();
         flashOn = false;
         draw();
+        if (callback) callback();
       }
     }
     flashAnim();
   }
-    // ...existing code...
 
   // Add a random tile to a random empty cell
   function addRandomTile() {
