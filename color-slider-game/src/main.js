@@ -1,5 +1,14 @@
 // 8x8 SVG board with 6 tile types, 25% seeded
 document.addEventListener('DOMContentLoaded', () => {
+  // --- Scoring and Level ---
+  let score = 0;
+  let level = 1;
+  const scoreDisplay = document.getElementById('score-display');
+  const levelDisplay = document.getElementById('level-display');
+  function updateStatusBar() {
+    if (scoreDisplay) scoreDisplay.textContent = `Score: ${score}`;
+    if (levelDisplay) levelDisplay.textContent = `Level: ${level}`;
+  }
   const svg = document.getElementById('game-svg');
   const boardSize = 8;
   const tileSize = 40;
@@ -24,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     shuffle(positions);
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 16 + (level - 1); i++) {
       const [x, y] = positions[i];
       board[y][x] = Math.floor(Math.random() * tileColors.length);
     }
@@ -265,18 +274,46 @@ document.addEventListener('DOMContentLoaded', () => {
       if (flashes < 6) {
         setTimeout(flashAnim, 80);
       } else {
-        // Remove tiles
+        // Remove tiles and update score
+        let removed = 0;
         for (const key of flashTiles) {
           const [x, y] = key.split(',').map(Number);
-          board[y][x] = null;
+          if (board[y][x] !== null) {
+            board[y][x] = null;
+            removed++;
+          }
+        }
+        if (removed > 0) {
+          score += removed * 10 * level;
+          updateStatusBar();
         }
         flashTiles = new Set();
         flashOn = false;
         draw();
-        if (callback) callback();
+        // Check if board is empty (level up)
+        if (isBoardEmpty()) {
+          setTimeout(() => {
+            level++;
+            updateStatusBar();
+            board = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
+            seedBoard();
+            draw();
+          }, 500);
+        } else if (callback) {
+          callback();
+        }
       }
     }
     flashAnim();
+  }
+
+  function isBoardEmpty() {
+    for (let y = 0; y < boardSize; y++) {
+      for (let x = 0; x < boardSize; x++) {
+        if (board[y][x] !== null) return false;
+      }
+    }
+    return true;
   }
 
   // Add a random tile to a random empty cell
@@ -335,5 +372,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Init ---
   seedBoard();
+  updateStatusBar();
   draw();
 });
